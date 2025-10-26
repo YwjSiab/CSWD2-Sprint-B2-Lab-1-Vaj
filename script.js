@@ -1,0 +1,60 @@
+let countdown;
+const timerDisplay = document.querySelector('.display_time_left');
+const endTime = document.querySelector('.display_end_time');
+const buttons = document.querySelectorAll('[data-time]')
+
+const timer = (seconds) => {
+    // Clear any existing timer
+    clearInterval(countdown);
+
+    const now = Date.now();
+    const then = now + seconds * 1000;
+    displayTimeLeft(seconds);
+    displayEndTime(then);
+
+    countdown = setInterval(() => {
+      const secondsLeft = Math.round((then - Date.now()) / 1000);
+      // Check if we need to stop the countdown timer
+      if(secondsLeft < 0){
+        clearInterval(countdown);
+        return;
+      }
+      // Display it
+      displayTimeLeft(secondsLeft);
+      console.log(secondsLeft);
+    }, 1000);
+};
+
+const displayTimeLeft = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const secondsRemaining = seconds % 60;
+    const display = `${minutes}:${secondsRemaining < 10 ? '0' : ''}${secondsRemaining}`;
+    document.title = display;
+    timerDisplay.textContent = display;
+};
+
+const displayEndTime = (timestamp) => {
+    const end = new Date(timestamp);
+    const hour = end.getHours();
+    const adjustedHour = hour > 12 ? hour - 12 : hour;
+    const minutes = end.getMinutes();
+    endTime.textContent = `Will Return at ${adjustedHour}:${
+        minutes < 10 ? '0' : ''
+    }${minutes}`;
+    console.log(end);
+};
+
+const startTimer = (e) => {
+    const seconds = parseInt(e.target.dataset.time);
+    timer(seconds);
+};
+
+buttons.forEach(button => button.addEventListener('click', startTimer));
+
+document.customForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const mins = document.customForm.minutes.value;
+    console.log(mins);
+    timer(mins * 60);
+    e.target.reset();
+});
